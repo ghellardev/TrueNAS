@@ -1,0 +1,117 @@
+{
+	admin off
+}
+
+(home-only) {
+	@outside not remote_ip 192.168.0.0/24
+	respond @outside "Forbidden" 403
+}
+
+photos.home.arpa {
+	import home-only
+	tls internal
+	reverse_proxy 192.168.0.174:2283
+}
+
+ha.home.arpa {
+	import home-only
+	tls internal
+	reverse_proxy 192.168.0.174:8123
+}
+
+*.__DUCKDNS_DOMAIN__ {
+	import home-only
+	tls {
+		dns duckdns {env.DUCKDNS_API_TOKEN}
+	}
+
+	@photos host photos.__DUCKDNS_DOMAIN__
+	@ha host ha.__DUCKDNS_DOMAIN__
+	@torrents host torrents.__DUCKDNS_DOMAIN__
+	@jellyfin host jellyfin.__DUCKDNS_DOMAIN__
+	@dns host dns.__DUCKDNS_DOMAIN__
+	@nas host nas.__DUCKDNS_DOMAIN__
+	@stremio host stremio.__DUCKDNS_DOMAIN__
+
+	handle @photos {
+		reverse_proxy 192.168.0.174:2283
+	}
+	handle @ha {
+		reverse_proxy 192.168.0.174:8123
+	}
+	handle @torrents {
+		reverse_proxy 192.168.0.174:8080
+	}
+	handle @jellyfin {
+		reverse_proxy 192.168.0.174:8096
+	}
+	handle @dns {
+		reverse_proxy 192.168.0.2:3001
+	}
+	handle @nas {
+		reverse_proxy https://192.168.0.174:8443 {
+			header_down Location "^https://192[.]168[.]0[.]174:8443(.*)$" "https://nas.__DUCKDNS_DOMAIN__$1"
+			transport http {
+				tls_insecure_skip_verify
+			}
+		}
+	}
+	handle @stremio {
+		reverse_proxy 192.168.0.174:7000
+	}
+	handle {
+		respond "Unknown service hostname" 404
+	}
+}
+
+# Keep the apex DuckDNS name as a Jellyfin alias for existing clients.
+__DUCKDNS_DOMAIN__ {
+	import home-only
+	tls {
+		dns duckdns {env.DUCKDNS_API_TOKEN}
+	}
+	reverse_proxy 192.168.0.174:8096
+}
+
+torrents.home.arpa {
+	import home-only
+	tls internal
+	reverse_proxy 192.168.0.174:8080
+}
+
+jellyfin.home.arpa {
+	import home-only
+	tls internal
+	reverse_proxy 192.168.0.174:8096
+}
+
+dns.home.arpa {
+	import home-only
+	tls internal
+	reverse_proxy 192.168.0.2:3001
+}
+
+nas.home.arpa {
+	import home-only
+	tls internal
+	reverse_proxy https://192.168.0.174:8443 {
+		header_down Location "^https://192[.]168[.]0[.]174:8443(.*)$" "https://nas.home.arpa$1"
+		transport http {
+			tls_insecure_skip_verify
+		}
+	}
+}
+
+https://192.168.0.2 {
+	import home-only
+	tls internal
+	reverse_proxy 192.168.0.2:3001
+}
+
+__DUCKDNS_DOMAIN__:9443 {
+	import home-only
+	tls {
+		dns duckdns {env.DUCKDNS_API_TOKEN}
+	}
+	reverse_proxy 192.168.0.174:7000
+}

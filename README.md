@@ -11,10 +11,10 @@ Infrastructure as Code project for documenting and managing a self-hosted TrueNA
 | Management workstation | Windows |
 | Infrastructure as code | Terraform with the TrueNAS provider |
 | Version control and automation | GitHub |
-| Applications defined in Terraform | Immich and Home Assistant |
+| Applications defined in Terraform | Immich, Home Assistant, Jellyfin, Stremio-Jellyfin add-on, qBittorrent behind Gluetun, AdGuard Home, Caddy, and DuckDNS updater |
 | Storage | HDD, SATA SSD, and NVMe are mentioned in the project; exact inventory is incomplete |
 
-Hardware and configuration details below are derived from repository files. They describe intended Terraform configuration, not independently verified live TrueNAS state. See the [documentation index](docs/01-architecture.md) and the [hardware](docs/02-hardware.md), [networking](docs/03-networking.md), [storage](docs/04-storage-design.md), [applications](docs/05-applications.md), [security](docs/06-security.md), and [operations](docs/07-operations.md) guides.
+Hardware and configuration details below are derived from repository files. The DNS and Caddy service prefixes were tested from the Windows workstation on 2026-11-25. SMB shares are configured and mapped on the Windows workstation. Tailscale is documented as a proposed setup and is not installed yet. See the [architecture](docs/01-architecture.md), [hardware](docs/02-hardware.md), [networking](docs/03-networking.md), [storage](docs/04-storage-design.md), [SMB file access](docs/12-smb-file-access.md), [applications](docs/05-applications.md), [security](docs/06-security.md), [operations](docs/07-operations.md), [torrent VPN](docs/08-torrenting.md), [AdGuard and reverse proxy](docs/09-adguard-and-reverse-proxy.md), [Jellyfin with Stremio](docs/10-jellyfin-and-stremio.md), and [Tailscale remote access](docs/11-tailscale-remote-access.md) guides.
 
 ## Project objectives
 
@@ -27,7 +27,7 @@ Hardware and configuration details below are derived from repository files. They
 ## Repository structure
 
 - docs/ — infrastructure and operations documentation.
-- terraform/ — provider, inventory, outputs, and managed resource declarations.
+- terraform/ — TrueNAS infrastructure and an isolated AdGuard API configuration.
 - scripts/ — PowerShell validation and local Terraform state backup helpers.
 - .github/ — GitHub Actions workflow for Terraform checks.
 
@@ -40,6 +40,8 @@ The repository has advanced beyond a read-only inventory scaffold. Terraform inc
 - TrueNAS provider configuration and locked provider dependencies.
 - Inventory queries for system, network, Docker, service, and service-configuration information.
 - Terraform declarations for the bulk and applications pools, application datasets, services, Immich, and Home Assistant.
+- A dedicated SMB login, writable `files` share, and read-only `downloads` share, with persistent Windows drive mappings documented.
+- Terraform declarations for Jellyfin indexing the qBittorrent download dataset read-only, the standalone Stremio-Jellyfin add-on, and Caddy routes.
 - PowerShell validation and local state backup scripts.
 - GitHub Actions formatting, initialization, and validation checks for Terraform changes.
 

@@ -12,5 +12,4 @@ terraform {
   }
 }
 
-# Initial connection and inventory phase.
-# No infrastructure resources will be created or modified.
+# Terraform-managed TrueNAS infrastructure, applications, and local DNS.

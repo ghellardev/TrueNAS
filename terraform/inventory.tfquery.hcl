@@ -13,6 +13,11 @@ list "truenas_smb_share" "all" {
   include_resource = true
 }
 
+list "truenas_user" "all" {
+  provider         = truenas
+  include_resource = true
+}
+
 list "truenas_nfs_share" "all" {
   provider         = truenas
   include_resource = true

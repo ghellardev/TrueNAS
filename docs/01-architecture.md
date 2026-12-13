@@ -19,6 +19,11 @@ HP EliteDesk 800 G5 Tower
     +-- TrueNAS applications / custom Compose deployments
          +-- Immich
          +-- Home Assistant
+         +-- AdGuard Home and Caddy
+         +-- DuckDNS updater
+         +-- Tailscale (planned; not installed)
+
+Remote access is planned through a private Tailscale connection and limited NAS routes. The existing Caddy routes remain home-LAN-only until that design is installed and verified.
 
 GitHub stores the configuration and documentation and runs static Terraform checks. The CI job does not connect to the NAS.
 
@@ -33,6 +38,10 @@ GitHub stores the configuration and documentation and runs static Terraform chec
 | TrueNAS SCALE | Storage and application platform | Host model documented; live version TODO |
 | Immich | Photo and video management | Custom application declared |
 | Home Assistant | Home automation | Custom application declared |
+| AdGuard Home | LAN DNS rewrites and DNS filtering | Local records and Caddy routes verified |
+| Caddy | HTTPS reverse proxy for LAN services | Running; seven prefixed DuckDNS routes verified |
+| DuckDNS updater | Updates DuckDNS public IPv4 when WAN IP changes | Running; first API update succeeded |
+| Tailscale | Private remote access | Preparation documented; not installed |
 
 ## Terraform behavior
 

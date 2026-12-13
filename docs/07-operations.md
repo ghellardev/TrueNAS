@@ -45,3 +45,7 @@ Do not stage local credential files or Terraform state.
 ## Live operational inventory still needed
 
 Record actual TrueNAS version, pool/dataset state, service state, application health, backup freshness, and last successful recovery test. Repository declarations are not a substitute for this inventory.
+
+## Remote access
+
+Tailscale is prepared but not installed. Follow the [Tailscale setup and rollback guide](11-tailscale-remote-access.md) only after confirming the TrueNAS release and tailnet policy. Preserve local GUI and DNS recovery paths while installing, and do not enable an exit node or change global DNS as part of the initial setup.

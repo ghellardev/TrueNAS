@@ -33,3 +33,9 @@ jobs:
 
       - name: Terraform Validate
         run: terraform validate
+
+      - name: AdGuard Terraform Init
+        run: terraform -chdir=adguard init -backend=false
+
+      - name: AdGuard Terraform Validate
+        run: terraform -chdir=adguard validate

@@ -14,7 +14,7 @@ The Terraform variable controlling insecure TLS behavior defaults to true, which
 
 ## Access control and network exposure
 
-The documentation recommends a dedicated automation account and least-privilege API access, but does not record a live account, role, firewall policy, management network, certificate, or remote-access design. Verify and document these controls without publishing credentials or private network details that should remain restricted.
+The documentation recommends a dedicated automation account and least-privilege API access. Caddy binds to the NAS service address and currently allows only `192.168.0.0/24`; the DuckDNS names have trusted certificates but the routes reject non-LAN clients. No WAN port forwards are part of the design. Tailscale remote access is only prepared in [the setup guide](11-tailscale-remote-access.md); review device identity, routes, DNS, and access grants before enabling it.
 
 ## Terraform and repository safety
 
@@ -31,5 +31,6 @@ The documentation recommends a dedicated automation account and least-privilege 
 - [ ] Confirm a dedicated least-privilege API account and rotate any exposed credentials.
 - [ ] Document account permissions, network restrictions, firewall rules, certificates, and remote-access policy.
 - [ ] Confirm state storage, access control, encryption, and backup protection.
+- [ ] Before Tailscale is enabled, review the proposed host routes, least-privilege tailnet grants, split DNS, and key-expiry ownership.
 
 See [operations](07-operations.md) for current state backup behavior.

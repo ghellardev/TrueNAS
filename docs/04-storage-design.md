@@ -29,6 +29,10 @@ L2ARC is cache, not pool redundancy or a backup. Do not confuse it with a specia
 
 The quota, reservation, record size, mount options, and actual dataset existence are not established by these declarations. Confirm mount paths and ownership on the host; see [applications](05-applications.md).
 
+## SMB file shares
+
+Terraform manages a separate `bulk/files` dataset for the `files` SMB share. The dedicated `nasfiles` SMB account owns it and can read and write there. The `downloads` share points to the existing `bulk/torrents` dataset and is read-only at the share level, preserving qBittorrent's existing dataset ACL and UID/GID 568 ownership. See [SMB file access](12-smb-file-access.md) for Windows paths and persistent drive mappings.
+
 ## Storage policies and gaps
 
 The repository does not document actual snapshot schedules, replication targets, backup copies, retention, SMART alerting, scrub schedules, quotas, or restore tests. No backup strategy should be inferred from the pool or dataset declarations.
