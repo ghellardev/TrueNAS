@@ -33,7 +33,7 @@ Hardware and configuration details below are derived from repository files. The 
 
 ## Current project status
 
-The repository has advanced beyond a read-only inventory scaffold. Terraform includes read-only data sources and outputs, as well as resource declarations that can change pools, datasets, services, network and Docker configuration, and applications. The presence of a declaration does not confirm that the resource exists, has been imported, or is currently running on the host.
+Status snapshot: 2026-12-13. Terraform manages the deployed TrueNAS resources and a separate AdGuard configuration. A declaration or `running = true` state value does not by itself prove application health. The most recent full read-only refresh found several differences that must be reconciled before a normal full apply.
 
 ### Present in the repository
 
@@ -45,28 +45,35 @@ The repository has advanced beyond a read-only inventory scaffold. Terraform inc
 - PowerShell validation and local state backup scripts.
 - GitHub Actions formatting, initialization, and validation checks for Terraform changes.
 
-### Still to confirm or complete
+### Completed and verified
 
-- Compare Terraform state and plans with the actual TrueNAS host; confirm which existing resources are imported.
-- Complete the physical hardware and live network inventory.
-- Verify pools, datasets, cache devices, services, and applications on the host.
-- Document snapshots, replication, application backups, and tested recovery procedures.
-- Review and replace unsafe or unverified credential and TLS defaults before using Terraform against the host.
+- SMB account and `files`/read-only `downloads` shares are applied. The Windows workstation shows persistent `X:` and `Y:` mappings; a targeted refresh reported no share drift.
+- AdGuard DNS, Caddy routes, and the DuckDNS updater have documented checks. The latest DNS and updater checks were recorded on 2026-12-12.
+- Main Terraform state tracks pool, dataset, service, network, app, and SMB resources. The separate AdGuard state tracks its DNS settings, filter, and local rewrites.
 
-## Safe starting workflow
+### In progress
 
-1. Read the guides in docs/ and review the Terraform declarations.
-2. Configure the endpoint and credentials using a secure local method; do not commit them.
-3. Run Terraform initialization, formatting checks, and validation.
-4. Capture the live inventory and reconcile it with Terraform state. Import existing resources before managing them.
-5. Review the complete plan and confirm every proposed change against the host.
-6. Apply only after the plan is understood and the state and recovery arrangements are suitable.
+- Reconcile the pool device-name/order differences reported by the 2026-12-13 read-only refresh against the physical disk serials and TrueNAS topology.
+- Review the qBittorrent/Gluetun Compose drift and newly available app upgrade reported by that refresh.
+- Reconcile SSH: TrueNAS reports it enabled and running, while `terraform/services.tf` declares it disabled and stopped.
+- Finish application-level checks: the Gluetun kill-switch, Home Assistant trusted-proxy settings, Jellyfin library setup, and Stremio add-on setup are not recorded as complete.
+- Complete hardware inventory, snapshots/replication, off-host backups, and restore tests.
+- Resolve the insecure TLS default, committed UPS password default, API-account review, and Terraform state protection follow-ups.
+- Tailscale remote access remains prepared but not installed.
+
+## Change workflow
+
+1. Review the status board and relevant guide in `docs/`.
+2. Keep credentials in the ignored local `.env`; do not commit them.
+3. Use the repository launcher to format, validate, and produce a plan.
+4. Reconcile the known pool, torrent-app, and SSH differences before applying a full plan.
+5. Review every proposed change and confirm recovery arrangements before apply.
 
 See [Terraform workflow and safeguards](terraform/README.md) and [operations](docs/07-operations.md).
 
 ## Security
 
-Never commit API keys, passwords, private keys, Terraform state, or other sensitive files. Terraform's sensitive marker does not encrypt state. The current configuration also has TLS verification and credential defaults that need review before use; see [security](docs/06-security.md).
+Never commit API keys, passwords, private keys, Terraform state, or other sensitive files. Terraform's sensitive marker does not encrypt state. The TLS verification and UPS credential defaults still need review before the next apply; see [security](docs/06-security.md).
 
 ## Checks
 

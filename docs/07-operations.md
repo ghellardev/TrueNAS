@@ -2,18 +2,37 @@
 
 ## Terraform workflow
 
-From the terraform directory:
+From the repository root, use the launcher so it loads TF_VAR_* values from the ignored `.env`:
 
 ~~~powershell
-terraform init
-terraform fmt -recursive
-terraform validate
-terraform plan
+.\scripts\terraform.ps1 init
+.\scripts\terraform.ps1 fmt -recursive
+.\scripts\terraform.ps1 validate
+.\scripts\terraform.ps1 plan
 ~~~
 
-Review the live inventory and Terraform state before any apply. Import existing resources before managing them, then inspect the full plan and resolve unexpected create, replace, destroy, or configuration changes. Apply only when the plan is understood and recovery arrangements are ready. See the [Terraform safeguards](../terraform/README.md).
+Review the live inventory and Terraform state before any apply. The 2026-12-13 full read-only refresh found the differences listed in the status board below; do not apply a full plan until they are reconciled. Import resources only when they exist outside the intended Terraform state. See the [Terraform safeguards](../terraform/README.md).
 
 The repository's scripts/validate.ps1 runs Terraform formatting, backend-free initialization, and validation. Its formatting step may rewrite Terraform files. GitHub Actions runs terraform fmt -check -recursive, terraform init -backend=false, and terraform validate for changes under terraform/. CI does not authenticate to or test the TrueNAS host.
+
+## Status board — 2026-12-13
+
+### Completed
+
+- The main TrueNAS state and separate AdGuard state are present. The main state tracks the pool, dataset, service, network, app, and SMB resources; the AdGuard state tracks the DNS settings, filter, and rewrites.
+- SMB shares are applied. The targeted refresh found no share drift, the workstation can reach TCP 445, and File Explorer shows persistent `X:` (`files`) and `Y:` (`downloads`) mappings.
+- LAN DNS and the Caddy routes have recorded checks: route responses on 2026-11-25 and DNS/updater checks on 2026-12-12.
+
+### In progress
+
+- **Pool topology:** The full refresh reported device-name/order differences for `bulk` and `apps`, including NVMe names. Match these against the physical serial numbers and live TrueNAS topology before planning any pool update.
+- **qBittorrent app:** The refresh reported a change to the sensitive Compose configuration and `upgrade_available = true`. The provider hides the Compose diff. Review the current app configuration and desired update before applying.
+- **SSH service:** TrueNAS currently reports SSH enabled and running, while `terraform/services.tf` declares it disabled and stopped. Decide which state is intended, then reconcile the declaration and host.
+- **Application setup:** Verify the Gluetun kill-switch, Home Assistant trusted proxy, Jellyfin library, and Stremio add-on setup. TrueNAS's app `running` flag is not an application health check.
+- **Operations:** Complete hardware inventory, ZFS snapshots/replication, off-host backups, and tested restore procedures.
+- **Security and remote access:** Resolve TLS/UPS credential defaults and state protection. Tailscale is prepared but not installed.
+
+The refresh was read-only and did not update Terraform state or change the NAS. Review a new full plan after resolving the drift; apply only the changes that have been checked.
 
 ## State backup helper
 

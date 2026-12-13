@@ -4,13 +4,11 @@ Terraform prepares AdGuard Home and Caddy on a separate TrueNAS LAN address, `19
 
 Caddy also serves the configured DuckDNS hostname and its service prefixes with a publicly trusted wildcard certificate using a DNS-01 challenge. The DuckDNS API token is supplied from the ignored `.env` through write-only Compose fields. A separate DuckDNS updater app refreshes the public IPv4 A record every five minutes; Caddy's DNS plugin only updates the TXT value used for certificate validation. AdGuard rewrites the DuckDNS hostname and service prefixes to `.2` for clients on the home LAN. The Caddy routes still reject non-LAN clients; DNS-01 certificate issuance and DDNS updates do not require router port forwards.
 
-## Before applying
+## Deployment and verification status — 2026-12-13
 
-1. Exclude `192.168.0.174` and `192.168.0.2` from the router's DHCP pool so they cannot be assigned to another device. The workstation's current default gateway is `192.168.0.1`, now declared for TrueNAS.
-2. Review the plan, especially the `truenas_network_interface.lan` change. TrueNAS does not accept extra static addresses while that interface is configured for DHCP. The Terraform declaration now disables IPv4 DHCP and assigns both the current management address `.174/24` and service address `.2/24`, while retaining IPv6 auto configuration. Keep the TrueNAS UI reachable at `.174` during the change.
-3. Before applying, change the TrueNAS GUI settings in System Settings > General > GUI to HTTP port 8081, HTTPS port 8443, and IPv4 address `.174`. TrueNAS currently binds port 80 on all addresses, which prevents Caddy from using it. Confirm that `https://192.168.0.174:8443` opens the GUI.
-4. Update `TF_VAR_truenas_endpoint` in the ignored root `.env` to `wss://192.168.0.174:8443/api/current` so Terraform can reconnect to the GUI.
-5. Apply Terraform. The same network configuration resource sets TrueNAS system DNS directly to Cloudflare's public resolvers (`1.1.1.1`, `1.0.0.1`), independent of AdGuard. Do not change the router's DNS setting yet.
+The network, AdGuard, Caddy, DuckDNS updater, and separate AdGuard Terraform resources are deployed and tracked. Recorded checks: route HTTP responses on 2026-11-25; workstation DNS pointed at `192.168.0.2` and DuckDNS updater returned success on 2026-12-12. These checks do not confirm every client, DHCP reservation/exclusion, or current app health.
+
+The original deployment procedure is retained below as a reference. Before any future network apply, verify the router excludes `.174` and `.2`, preserve GUI access at `https://192.168.0.174:8443`, and inspect the plan. TrueNAS system DNS is configured to Cloudflare directly and does not depend on AdGuard. Do not change router DNS without first confirming client lookups through AdGuard.
 
 ## First AdGuard Home setup
 
@@ -49,6 +47,7 @@ The routes target the existing services:
 | `photos.home.arpa` | Immich at `.174:2283` |
 | `ha.home.arpa` | Home Assistant at `.174:8123` |
 | `torrents.home.arpa` | qBittorrent through Gluetun at `.174:8080` |
+| `jellyfin.home.arpa` | Jellyfin at `.174:8096` |
 | `dns.home.arpa` | AdGuard Home web UI at `.2:3001` |
 | `nas.home.arpa` | TrueNAS web UI at `.174:8443` |
 
@@ -73,6 +72,8 @@ Home Assistant requires Caddy's proxy address to be trusted before it accepts fo
 Only the NAS LAN address is bound, and Caddy rejects clients outside `192.168.0.0/24`. Do not create router port forwards for ports 80, 443, 53, 3000, or 3001.
 
 ## TrueNAS-specific notes
+
+- The 2026-12-13 read-only refresh found no AdGuard state changes, but did find unrelated pool, qBittorrent Compose, and SSH service differences; see [operations](07-operations.md) before a full apply.
 
 - `eno1` is the declared physical LAN interface. Terraform assigns static `.174` and `.2` addresses and retains `ipv6_auto = true`; verify the router does not lease either address to another device.
 - AdGuard's initial wizard is on `.2:3000`. It is intended for initial configuration; after setup, use its port 3001 mapping or the `dns.home.arpa` proxy route.

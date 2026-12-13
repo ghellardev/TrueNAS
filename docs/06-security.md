@@ -26,6 +26,8 @@ The documentation recommends a dedicated automation account and least-privilege 
 
 ## Current follow-up
 
+The 2026-12-13 read-only refresh found SSH enabled and running on TrueNAS, while `terraform/services.tf` declares it disabled and stopped. Reconcile this explicitly before a full apply; the refresh did not change the host or state.
+
 - [ ] Remove the committed UPS password default and securely provide the value.
 - [ ] Set and verify TLS certificate validation.
 - [ ] Confirm a dedicated least-privilege API account and rotate any exposed credentials.
